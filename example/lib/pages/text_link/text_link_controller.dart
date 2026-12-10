@@ -63,10 +63,7 @@ class TextLinkShareController extends WireController {
     } catch (error) {
       service.recordResult(
         '分享文本',
-        ShareResult(
-          status: ShareResultStatus.error,
-          message: '文本分享失败: $error',
-        ),
+        ShareResult(status: ShareResultStatus.error, message: '文本分享失败: $error'),
       );
     }
   }
@@ -99,10 +96,7 @@ class TextLinkShareController extends WireController {
     } catch (error) {
       service.recordResult(
         '分享链接',
-        ShareResult(
-          status: ShareResultStatus.error,
-          message: '链接分享失败: $error',
-        ),
+        ShareResult(status: ShareResultStatus.error, message: '链接分享失败: $error'),
       );
     }
   }

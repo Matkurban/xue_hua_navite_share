@@ -32,9 +32,7 @@ class ServiceShareController extends WireController {
     recipientsController = TextEditingController(text: 'demo@example.com');
     ccController = TextEditingController();
     subjectController = TextEditingController(text: '定向服务分享测试');
-    bodyController = TextEditingController(
-      text: '通过 XueHua 原生分享插件定向发送到目标服务。',
-    );
+    bodyController = TextEditingController(text: '通过 XueHua 原生分享插件定向发送到目标服务。');
     autoDispose(recipientsController.dispose);
     autoDispose(ccController.dispose);
     autoDispose(subjectController.dispose);
@@ -90,10 +88,7 @@ class ServiceShareController extends WireController {
     } catch (error) {
       service.recordResult(
         '定向分享（${targetService.value.wireName}）',
-        ShareResult(
-          status: ShareResultStatus.error,
-          message: '定向分享失败: $error',
-        ),
+        ShareResult(status: ShareResultStatus.error, message: '定向分享失败: $error'),
       );
     }
   }

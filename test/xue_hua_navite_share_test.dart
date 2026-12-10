@@ -69,30 +69,36 @@ void main() {
       XueHuaNaviteSharePlatform.instance = mockPlatform;
     });
 
-    test('shareText delegates to platform with text item and metadata', () async {
-      final anchor = ShareAnchorRect.fromRect(
-        const Rect.fromLTWH(20, 40, 120, 44),
-      );
-      final result = await plugin.shareText(
-        'Hello XueHua Native Share!',
-        subject: 'Greeting Subject',
-        title: 'Share Greeting',
-        anchorRect: anchor,
-        excludedActivityTypes: const <ShareActivityType>[
-          ShareActivityType.print,
-        ],
-      );
+    test(
+      'shareText delegates to platform with text item and metadata',
+      () async {
+        final anchor = ShareAnchorRect.fromRect(
+          const Rect.fromLTWH(20, 40, 120, 44),
+        );
+        final result = await plugin.shareText(
+          'Hello XueHua Native Share!',
+          subject: 'Greeting Subject',
+          title: 'Share Greeting',
+          anchorRect: anchor,
+          excludedActivityTypes: const <ShareActivityType>[
+            ShareActivityType.print,
+          ],
+        );
 
-      expect(result.isSuccess, isTrue);
-      expect(result.status, ShareResultStatus.success);
-      expect(mockPlatform.lastShareParams?.text, 'Hello XueHua Native Share!');
-      expect(mockPlatform.lastShareParams?.subject, 'Greeting Subject');
-      expect(mockPlatform.lastShareParams?.anchorRect?.x, 20);
-      expect(
-        mockPlatform.lastShareParams?.excludedActivityTypes,
-        contains(ShareActivityType.print),
-      );
-    });
+        expect(result.isSuccess, isTrue);
+        expect(result.status, ShareResultStatus.success);
+        expect(
+          mockPlatform.lastShareParams?.text,
+          'Hello XueHua Native Share!',
+        );
+        expect(mockPlatform.lastShareParams?.subject, 'Greeting Subject');
+        expect(mockPlatform.lastShareParams?.anchorRect?.x, 20);
+        expect(
+          mockPlatform.lastShareParams?.excludedActivityTypes,
+          contains(ShareActivityType.print),
+        );
+      },
+    );
 
     test('shareUri builds URL item and preview thumbnail metadata', () async {
       final thumbnail = Uint8List.fromList(<int>[137, 80, 78, 71]);
@@ -111,35 +117,38 @@ void main() {
       expect(mockPlatform.lastShareParams?.previewThumbnail, thumbnail);
     });
 
-    test('shareFiles infers MIME types and validates non-empty paths', () async {
-      final result = await plugin.shareFiles(
-        <String>['/tmp/photo.png', '/tmp/report.pdf'],
-        text: 'Attached files',
-      );
+    test(
+      'shareFiles infers MIME types and validates non-empty paths',
+      () async {
+        final result = await plugin.shareFiles(<String>[
+          '/tmp/photo.png',
+          '/tmp/report.pdf',
+        ], text: 'Attached files');
 
-      expect(result.isSuccess, isTrue);
-      final items = mockPlatform.lastShareParams!.items;
-      expect(items.length, 2);
-      expect(items[0].mimeType, 'image/png');
-      expect(items[0].type, ShareItemType.image);
-      expect(items[1].mimeType, 'application/pdf');
-      expect(items[1].type, ShareItemType.file);
-    });
+        expect(result.isSuccess, isTrue);
+        final items = mockPlatform.lastShareParams!.items;
+        expect(items.length, 2);
+        expect(items[0].mimeType, 'image/png');
+        expect(items[0].type, ShareItemType.image);
+        expect(items[1].mimeType, 'application/pdf');
+        expect(items[1].type, ShareItemType.file);
+      },
+    );
 
-    test('shareMemoryFiles shares in-memory bytes and cleans up temp files', () async {
-      final bytes = Uint8List.fromList(<int>[1, 2, 3, 4, 5]);
-      final item = ShareItem.memory(
-        bytes: bytes,
-        fileName: 'sample.json',
-      );
-      expect(item.mimeType, 'application/json');
+    test(
+      'shareMemoryFiles shares in-memory bytes and cleans up temp files',
+      () async {
+        final bytes = Uint8List.fromList(<int>[1, 2, 3, 4, 5]);
+        final item = ShareItem.memory(bytes: bytes, fileName: 'sample.json');
+        expect(item.mimeType, 'application/json');
 
-      final result = await plugin.shareMemoryFiles(<ShareItem>[item]);
-      expect(result.isSuccess, isTrue);
+        final result = await plugin.shareMemoryFiles(<ShareItem>[item]);
+        expect(result.isSuccess, isTrue);
 
-      final deleted = await plugin.cleanupTempFiles();
-      expect(deleted, 3);
-    });
+        final deleted = await plugin.cleanupTempFiles();
+        expect(deleted, 3);
+      },
+    );
 
     test('shareToService overrides targetService accurately', () async {
       final result = await plugin.shareToService(

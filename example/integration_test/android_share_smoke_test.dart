@@ -66,9 +66,7 @@ void main() {
         ShareParams(
           items: <ShareItem>[
             ShareItem.memory(
-              bytes: Uint8List.fromList(
-                'android fileExplorer smoke'.codeUnits,
-              ),
+              bytes: Uint8List.fromList('android fileExplorer smoke'.codeUnits),
               fileName: 'android_smoke_reveal.txt',
               mimeType: 'text/plain',
             ),

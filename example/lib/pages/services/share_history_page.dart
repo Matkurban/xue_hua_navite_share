@@ -40,7 +40,8 @@ class ShareHistoryPage extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             itemCount: entries.length,
             separatorBuilder: (_, _) => const SizedBox(height: 8),
-            itemBuilder: (context, index) => _HistoryTile(entry: entries[index]),
+            itemBuilder: (context, index) =>
+                _HistoryTile(entry: entries[index]),
           );
         },
       ),
@@ -70,9 +71,7 @@ class _HistoryTile extends StatelessWidget {
       child: ListTile(
         title: Text('${entry.action} · ${entry.result.status.wireName}'),
         subtitle: Text(
-          entry.result.message ??
-              entry.result.selectedActivityType ??
-              '无附加说明',
+          entry.result.message ?? entry.result.selectedActivityType ?? '无附加说明',
         ),
         trailing: Text(
           timeStr,

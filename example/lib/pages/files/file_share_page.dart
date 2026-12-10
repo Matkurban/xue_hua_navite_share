@@ -214,11 +214,7 @@ class _SelectedFileTile extends StatelessWidget {
       dense: true,
       contentPadding: EdgeInsets.zero,
       leading: const Icon(Icons.description_outlined),
-      title: Text(
-        file.name,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
+      title: Text(file.name, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text('${_formatSize(file.size)} · $sourceMode'),
       trailing: IconButton(
         tooltip: '移除',

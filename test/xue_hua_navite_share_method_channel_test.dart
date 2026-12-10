@@ -54,10 +54,7 @@ void main() {
 
   test('share invokes method channel and parses ShareResult', () async {
     final result = await platform.share(
-      const ShareParams(
-        text: 'MethodChannel test payload',
-        subject: 'Subject',
-      ),
+      const ShareParams(text: 'MethodChannel test payload', subject: 'Subject'),
     );
 
     expect(lastCall?.method, 'share');

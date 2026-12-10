@@ -45,34 +45,37 @@ class ShareResultBanner extends StatelessWidget {
           );
         }
 
-        final (IconData icon, Color containerColor, Color contentColor) =
-            switch (result.status) {
-              ShareResultStatus.success => (
-                Icons.check_circle_outline,
-                theme.colorScheme.primaryContainer,
-                theme.colorScheme.onPrimaryContainer,
-              ),
-              ShareResultStatus.fallbackExecuted => (
-                Icons.content_paste_go,
-                theme.colorScheme.secondaryContainer,
-                theme.colorScheme.onSecondaryContainer,
-              ),
-              ShareResultStatus.dismissed => (
-                Icons.cancel_outlined,
-                theme.colorScheme.surfaceContainerHigh,
-                theme.colorScheme.onSurfaceVariant,
-              ),
-              ShareResultStatus.unavailable => (
-                Icons.warning_amber_rounded,
-                theme.colorScheme.tertiaryContainer,
-                theme.colorScheme.onTertiaryContainer,
-              ),
-              ShareResultStatus.error => (
-                Icons.error_outline,
-                theme.colorScheme.errorContainer,
-                theme.colorScheme.onErrorContainer,
-              ),
-            };
+        final (
+          IconData icon,
+          Color containerColor,
+          Color contentColor,
+        ) = switch (result.status) {
+          ShareResultStatus.success => (
+            Icons.check_circle_outline,
+            theme.colorScheme.primaryContainer,
+            theme.colorScheme.onPrimaryContainer,
+          ),
+          ShareResultStatus.fallbackExecuted => (
+            Icons.content_paste_go,
+            theme.colorScheme.secondaryContainer,
+            theme.colorScheme.onSecondaryContainer,
+          ),
+          ShareResultStatus.dismissed => (
+            Icons.cancel_outlined,
+            theme.colorScheme.surfaceContainerHigh,
+            theme.colorScheme.onSurfaceVariant,
+          ),
+          ShareResultStatus.unavailable => (
+            Icons.warning_amber_rounded,
+            theme.colorScheme.tertiaryContainer,
+            theme.colorScheme.onTertiaryContainer,
+          ),
+          ShareResultStatus.error => (
+            Icons.error_outline,
+            theme.colorScheme.errorContainer,
+            theme.colorScheme.onErrorContainer,
+          ),
+        };
 
         return Container(
           padding: const EdgeInsets.all(14),
@@ -97,7 +100,8 @@ class ShareResultBanner extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    if (result.message != null && result.message!.isNotEmpty) ...[
+                    if (result.message != null &&
+                        result.message!.isNotEmpty) ...[
                       const SizedBox(height: 4),
                       Text(
                         result.message!,

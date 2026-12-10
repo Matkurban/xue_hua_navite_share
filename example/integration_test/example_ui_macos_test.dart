@@ -25,10 +25,7 @@ void main() {
     final platformChip = find.byKey(const ValueKey<String>('chip_platform'));
     expect(platformChip, findsOneWidget);
     expect(
-      find.descendant(
-        of: platformChip,
-        matching: find.textContaining('macos'),
-      ),
+      find.descendant(of: platformChip, matching: find.textContaining('macos')),
       findsOneWidget,
     );
 
@@ -39,7 +36,9 @@ void main() {
       300,
       scrollable: scrollable,
     );
-    await tester.tap(find.byKey(const ValueKey<String>('btn_cleanup_temp_body')));
+    await tester.tap(
+      find.byKey(const ValueKey<String>('btn_cleanup_temp_body')),
+    );
     await tester.pump(const Duration(seconds: 1));
     expect(
       find.byKey(const ValueKey<String>('result_cleaned_count')),

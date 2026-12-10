@@ -35,7 +35,9 @@ void main() {
       300,
       scrollable: scrollable,
     );
-    await tester.tap(find.byKey(const ValueKey<String>('btn_cleanup_temp_body')));
+    await tester.tap(
+      find.byKey(const ValueKey<String>('btn_cleanup_temp_body')),
+    );
     await tester.pumpAndSettle();
     expect(
       find.byKey(const ValueKey<String>('result_cleaned_count')),

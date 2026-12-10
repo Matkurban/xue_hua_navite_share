@@ -26,10 +26,7 @@ void main() {
     final platformChip = find.byKey(const ValueKey<String>('chip_platform'));
     expect(platformChip, findsOneWidget);
     expect(
-      find.descendant(
-        of: platformChip,
-        matching: find.textContaining('ios'),
-      ),
+      find.descendant(of: platformChip, matching: find.textContaining('ios')),
       findsOneWidget,
     );
 
@@ -55,7 +52,9 @@ void main() {
       scrollable: scrollable,
     );
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.ensureVisible(find.byKey(const ValueKey<String>('btn_share_files')));
+    await tester.ensureVisible(
+      find.byKey(const ValueKey<String>('btn_share_files')),
+    );
     await tester.pump(const Duration(milliseconds: 200));
     await tester.tap(find.byKey(const ValueKey<String>('btn_share_files')));
     await tester.pump(const Duration(seconds: 1));

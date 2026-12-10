@@ -35,10 +35,7 @@ class AppShell extends StatelessWidget {
           onDestinationSelected: _onSelect,
           destinations: [
             for (final item in _destinations)
-              NavigationDestination(
-                icon: Icon(item.icon),
-                label: item.label,
-              ),
+              NavigationDestination(icon: Icon(item.icon), label: item.label),
           ],
         ),
       );

@@ -51,51 +51,64 @@ void main() {
     await Wire.resetAsync(clearPermanent: true);
   });
 
-  testWidgets('Verify XueHuaShareExampleApp renders all 4 branches and history', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(const XueHuaShareExampleApp());
-    await tester.pumpAndSettle();
+  testWidgets(
+    'Verify XueHuaShareExampleApp renders all 4 branches and history',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(const XueHuaShareExampleApp());
+      await tester.pumpAndSettle();
 
-    // Branch 1: Text & Link
-    expect(find.byKey(const ValueKey<String>('page_title_text')), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('btn_share_text')), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('btn_share_uri')), findsOneWidget);
+      // Branch 1: Text & Link
+      expect(
+        find.byKey(const ValueKey<String>('page_title_text')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('btn_share_text')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('btn_share_uri')),
+        findsOneWidget,
+      );
 
-    // Switch to Branch 2: Files
-    await tester.tap(find.text('文件分享').first);
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey<String>('page_title_files')), findsOneWidget);
-    expect(
-      find.byKey(const ValueKey<String>('btn_pick_single_file')),
-      findsOneWidget,
-    );
-    expect(
-      find.byKey(const ValueKey<String>('btn_share_memory')),
-      findsOneWidget,
-    );
+      // Switch to Branch 2: Files
+      await tester.tap(find.text('文件分享').first);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('page_title_files')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('btn_pick_single_file')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('btn_share_memory')),
+        findsOneWidget,
+      );
 
-    // Switch to Branch 3: Services & open sliding history sub-route
-    await tester.tap(find.text('定向服务').first);
-    await tester.pumpAndSettle();
-    expect(
-      find.byKey(const ValueKey<String>('page_title_services')),
-      findsOneWidget,
-    );
-    await tester.tap(find.byKey(const ValueKey<String>('btn_open_history')));
-    await tester.pumpAndSettle();
-    expect(
-      find.byKey(const ValueKey<String>('page_title_history')),
-      findsOneWidget,
-    );
+      // Switch to Branch 3: Services & open sliding history sub-route
+      await tester.tap(find.text('定向服务').first);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('page_title_services')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const ValueKey<String>('btn_open_history')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('page_title_history')),
+        findsOneWidget,
+      );
 
-    // Switch to Branch 4: Capabilities
-    await tester.tap(find.text('平台能力').first);
-    await tester.pumpAndSettle();
-    expect(
-      find.byKey(const ValueKey<String>('page_title_capabilities')),
-      findsOneWidget,
-    );
-    expect(find.text('宿主平台：test'), findsOneWidget);
-  });
+      // Switch to Branch 4: Capabilities
+      await tester.tap(find.text('平台能力').first);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('page_title_capabilities')),
+        findsOneWidget,
+      );
+      expect(find.text('宿主平台：test'), findsOneWidget);
+    },
+  );
 }

@@ -13,7 +13,8 @@ AdaptiveRouter createAppRouter() {
     initialLocation: '/text',
     routes: [
       AdaptiveShellRoute(
-        builder: (context, shell, child) => AppShell(shell: shell, child: child),
+        builder: (context, shell, child) =>
+            AppShell(shell: shell, child: child),
         branches: [
           AdaptiveBranch(
             routes: [

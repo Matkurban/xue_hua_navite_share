@@ -67,7 +67,9 @@ void main() {
       final tempFile = File(
         '${Directory.systemTemp.path}${Platform.pathSeparator}xue_hua_share_macos_smoke.txt',
       );
-      await tempFile.writeAsString('file share smoke from xue_hua_navite_share');
+      await tempFile.writeAsString(
+        'file share smoke from xue_hua_navite_share',
+      );
 
       final explorerResult = await plugin.shareToService(
         ShareTargetService.fileExplorer,
