@@ -20,6 +20,18 @@ set(PLUGIN_NAME "xue_hua_navite_share_plugin")
 list(APPEND PLUGIN_SOURCES
   "xue_hua_navite_share_plugin.cpp"
   "xue_hua_navite_share_plugin.h"
+  "models/share_payload.cpp"
+  "models/share_payload.h"
+  "utils/encoding_utils.cpp"
+  "utils/encoding_utils.h"
+  "utils/temp_file_store.cpp"
+  "utils/temp_file_store.h"
+  "handlers/clipboard_share_handler.cpp"
+  "handlers/clipboard_share_handler.h"
+  "handlers/explorer_share_handler.cpp"
+  "handlers/explorer_share_handler.h"
+  "handlers/mail_share_handler.cpp"
+  "handlers/mail_share_handler.h"
 )
 
 # Define the plugin library target. Its name must not be changed (see comment

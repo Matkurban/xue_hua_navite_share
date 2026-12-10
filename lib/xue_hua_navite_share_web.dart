@@ -260,7 +260,10 @@ class XueHuaNaviteShareWeb extends XueHuaNaviteSharePlatform {
     web.document.body?.appendChild(anchor);
     anchor.click();
     anchor.remove();
-    web.URL.revokeObjectURL(objectUrl);
+    Future<void>.delayed(
+      const Duration(seconds: 5),
+      () => web.URL.revokeObjectURL(objectUrl),
+    );
   }
 
   Future<ShareResult> _copyToClipboard(
@@ -298,25 +301,54 @@ class XueHuaNaviteShareWeb extends XueHuaNaviteSharePlatform {
   }
 
   Future<ShareResult> _launchMailto(ShareParams params) async {
-    final recipients = params.emailRecipients.join(',');
-    final queryParams = <String, String>{
-      if ((params.subject ?? params.title) != null)
-        'subject': (params.subject ?? params.title)!,
-      if (params.text != null || params.uri != null)
-        'body': <String>[
-          if (params.text != null) params.text!,
-          if (params.uri != null) params.uri.toString(),
-        ].join('\n\n'),
-      if (params.ccRecipients.isNotEmpty) 'cc': params.ccRecipients.join(','),
-      if (params.bccRecipients.isNotEmpty)
-        'bcc': params.bccRecipients.join(','),
-    };
-    final mailtoUri = Uri(
-      scheme: 'mailto',
-      path: recipients,
-      queryParameters: queryParams.isNotEmpty ? queryParams : null,
-    );
-    web.window.open(mailtoUri.toString(), '_blank');
+    final recipients = params.emailRecipients
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .join(',');
+    final bodyParts = <String>[];
+    for (final item in params.resolvedItems) {
+      if (item.type == ShareItemType.text &&
+          item.text != null &&
+          item.text!.trim().isNotEmpty &&
+          !bodyParts.contains(item.text)) {
+        bodyParts.add(item.text!);
+      } else if (item.type == ShareItemType.url) {
+        if (item.text != null &&
+            item.text!.trim().isNotEmpty &&
+            !bodyParts.contains(item.text)) {
+          bodyParts.add(item.text!);
+        }
+        if (item.uri != null &&
+            item.uri!.trim().isNotEmpty &&
+            !bodyParts.contains(item.uri)) {
+          bodyParts.add(item.uri!);
+        }
+      }
+    }
+
+    final queryPairs = <String>[];
+    final subject = params.subject ?? params.title;
+    if (subject != null && subject.isNotEmpty) {
+      queryPairs.add('subject=${Uri.encodeComponent(subject)}');
+    }
+    if (bodyParts.isNotEmpty) {
+      queryPairs.add('body=${Uri.encodeComponent(bodyParts.join('\n\n'))}');
+    }
+    if (params.ccRecipients.isNotEmpty) {
+      queryPairs.add(
+        'cc=${Uri.encodeComponent(params.ccRecipients.join(','))}',
+      );
+    }
+    if (params.bccRecipients.isNotEmpty) {
+      queryPairs.add(
+        'bcc=${Uri.encodeComponent(params.bccRecipients.join(','))}',
+      );
+    }
+
+    final mailtoUrl = queryPairs.isEmpty
+        ? 'mailto:$recipients'
+        : 'mailto:$recipients?${queryPairs.join('&')}';
+    web.window.open(mailtoUrl, '_blank');
     return const ShareResult(
       status: ShareResultStatus.success,
       selectedActivityType: 'mailto',

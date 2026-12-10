@@ -9,13 +9,14 @@ import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.provider.OpenableColumns
 import android.webkit.MimeTypeMap
+import com.kurban.xue_hua_navite_share.provider.SharedFileEntry
+import com.kurban.xue_hua_navite_share.provider.SharedFileRegistry
 import java.io.File
 import java.io.FileNotFoundException
 
 /**
- * Self-contained [ContentProvider] that securely exposes local and cached files
- * as `content://` URIs with read permissions (`FLAG_GRANT_READ_URI_PERMISSION`)
- * without requiring external AndroidX dependencies.
+ * Self-contained [ContentProvider] that securely exposes explicitly registered local and cached
+ * files as opaque token-based `content://` URIs with read permissions.
  */
 class XueHuaShareFileProvider : ContentProvider() {
 
@@ -28,7 +29,7 @@ class XueHuaShareFileProvider : ContentProvider() {
         selectionArgs: Array<out String>?,
         sortOrder: String?
     ): Cursor {
-        val file = resolveFileForUri(uri)
+        val entry = resolveEntryForUri(uri)
         val columns = projection ?: arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE)
         val cols = ArrayList<String>(columns.size)
         val values = ArrayList<Any?>(columns.size)
@@ -37,11 +38,12 @@ class XueHuaShareFileProvider : ContentProvider() {
             when (col) {
                 OpenableColumns.DISPLAY_NAME -> {
                     cols.add(OpenableColumns.DISPLAY_NAME)
-                    values.add(uri.getQueryParameter("displayName") ?: file.name)
+                    values.add(entry.displayName)
                 }
+
                 OpenableColumns.SIZE -> {
                     cols.add(OpenableColumns.SIZE)
-                    values.add(file.length())
+                    values.add(entry.file.length())
                 }
             }
         }
@@ -52,12 +54,11 @@ class XueHuaShareFileProvider : ContentProvider() {
     }
 
     override fun getType(uri: Uri): String {
-        val explicitMime = uri.getQueryParameter("mimeType")
-        if (!explicitMime.isNullOrBlank()) {
-            return explicitMime
+        val entry = resolveEntryForUri(uri)
+        if (!entry.mimeType.isNullOrBlank()) {
+            return entry.mimeType
         }
-        val file = resolveFileForUri(uri)
-        val extension = file.extension.lowercase()
+        val extension = entry.file.extension.lowercase()
         if (extension.isNotEmpty()) {
             val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension)
             if (!mime.isNullOrBlank()) {
@@ -68,11 +69,11 @@ class XueHuaShareFileProvider : ContentProvider() {
     }
 
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
-        val file = resolveFileForUri(uri)
-        if (!file.exists()) {
-            throw FileNotFoundException("Shared file does not exist: ${file.absolutePath}")
+        val entry = resolveEntryForUri(uri)
+        if (!entry.file.exists()) {
+            throw FileNotFoundException("Shared file does not exist: ${entry.displayName}")
         }
-        return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+        return ParcelFileDescriptor.open(entry.file, ParcelFileDescriptor.MODE_READ_ONLY)
     }
 
     override fun insert(uri: Uri, values: ContentValues?): Uri? {
@@ -92,16 +93,24 @@ class XueHuaShareFileProvider : ContentProvider() {
         throw UnsupportedOperationException("XueHuaShareFileProvider is read-only.")
     }
 
-    private fun resolveFileForUri(uri: Uri): File {
-        val encodedPath = uri.getQueryParameter("path")
-            ?: uri.path
-            ?: throw FileNotFoundException("Missing file path in URI: $uri")
-        return File(encodedPath).canonicalFile
+    private fun resolveEntryForUri(uri: Uri): SharedFileEntry {
+        if (uri.getQueryParameter("path") != null) {
+            throw SecurityException("Direct path query parameter is not permitted.")
+        }
+        val segments = uri.pathSegments
+        if (segments == null || segments.size < 2 || segments[0] != SHARE_PATH_SEGMENT) {
+            throw FileNotFoundException("Invalid share URI format: $uri")
+        }
+        val token = segments[1]
+        return SharedFileRegistry.resolve(token)
+            ?: throw FileNotFoundException("Unregistered or expired share token for URI: $uri")
     }
 
     companion object {
+        private const val SHARE_PATH_SEGMENT = "share"
+
         /**
-         * Builds a `content://` [Uri] for the given [file] scoped to the host app's authority.
+         * Registers [file] in [SharedFileRegistry] and builds a token-scoped `content://` [Uri].
          */
         fun getUriForFile(
             context: Context,
@@ -109,21 +118,19 @@ class XueHuaShareFileProvider : ContentProvider() {
             displayName: String? = null,
             mimeType: String? = null
         ): Uri {
+            val (token, entry) = SharedFileRegistry.register(
+                file = file,
+                displayName = displayName,
+                mimeType = mimeType
+            )
             val authority = "${context.packageName}.xue_hua_navite_share.fileprovider"
-            val builder = Uri.Builder()
+            return Uri.Builder()
                 .scheme("content")
                 .authority(authority)
-                .appendPath("share")
-                .appendPath(displayName ?: file.name)
-                .appendQueryParameter("path", file.canonicalPath)
-
-            if (!displayName.isNullOrBlank()) {
-                builder.appendQueryParameter("displayName", displayName)
-            }
-            if (!mimeType.isNullOrBlank()) {
-                builder.appendQueryParameter("mimeType", mimeType)
-            }
-            return builder.build()
+                .appendPath(SHARE_PATH_SEGMENT)
+                .appendPath(token)
+                .appendPath(entry.displayName)
+                .build()
         }
     }
 }

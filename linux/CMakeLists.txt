@@ -14,6 +14,12 @@ set(PLUGIN_NAME "xue_hua_navite_share_plugin")
 # Any new source files that you add to the plugin should be added here.
 list(APPEND PLUGIN_SOURCES
   "xue_hua_navite_share_plugin.cc"
+  "models/share_payload.cc"
+  "utils/temp_file_store.cc"
+  "handlers/clipboard_share_handler.cc"
+  "handlers/file_manager_handler.cc"
+  "handlers/mail_share_handler.cc"
+  "handlers/app_chooser_handler.cc"
 )
 
 # Define the plugin library target. Its name must not be changed (see comment

@@ -1,3 +1,28 @@
+## 1.1.0
+
+* **Architecture**: Refactored all 5 native platform implementations (`android`, `ios`, `macos`, `windows`, `linux`) to follow strict one-type-per-file modular architecture with zero compiler warnings across all 6 platforms while keeping the public Dart API and `xue_hua_navite_share` MethodChannel protocol 100% backward compatible.
+* **Android**:
+  * **Security**: Replaced query-parameter path resolution in `XueHuaShareFileProvider` with an opaque UUID token registry (`SharedFileRegistry` / `SharedFileEntry`) to prevent arbitrary path traversal.
+  * Fixed Android 14+ (API 34+) mutable implicit `PendingIntent` crash and Activity `BroadcastReceiver` leak by registering an explicit `ChooserTargetReceiver` (`android:exported="false"`) in `AndroidManifest.xml`, and properly resolving pending share results in `onDetachedFromEngine`.
+  * Fixed URI read-permission grants to query `shareIntent` instead of `chooserIntent` (and added `FLAG_GRANT_READ_URI_PERMISSION` to `chooserIntent`), added `FLAG_ACTIVITY_NEW_TASK` for non-Activity `fileExplorer` launches, unified `SharePayload` parsing (`EXTRA_CC`/`EXTRA_BCC`, `items` aggregation, `coerceByteArray`), and added short UUIDs to temp filenames.
+* **iOS**:
+  * Enabled `PrivacyInfo.xcprivacy` resource bundling in SwiftPM `Package.swift`.
+  * Fixed `mailto:` sharing to aggregate `items` text/URLs, include `cc`/`bcc` parameters, and execute `UIApplication.shared` / `UIPasteboard.general` calls on the main thread.
+  * Added short UUIDs to temp filenames and made `canShare` validate real shareable items without writing temp files to disk.
+* **macOS**:
+  * Enabled `PrivacyInfo.xcprivacy` resource bundling in SwiftPM `Package.swift`.
+  * Fixed `SharingServiceMapper` service matching and exclusion filtering, added zero-disk-side-effect probe mode for `canShare`, ensured AppKit UI calls run on the main thread with safe pending-session handling, added short UUIDs to temp filenames, and replaced deprecated `NSSharingService.sharingServices(forItems:)` usage on macOS 13+.
+* **Windows**:
+  * Fixed missing `<iomanip>` header in `EncodingUtils` and improved `ExplorerShareHandler::RevealFiles` to normalize paths, group by parent directory, multi-select files via `SHOpenFolderAndSelectItems`, and free all PIDLs.
+  * Removed dead `LoadLibraryW` / stub system-sheet code (accurately reporting `supportsSystemShareSheet: false`), added `emailRecipients`/`cc`/`bcc` support to `MailShareHandler`, and added atomic counters to temp filenames.
+* **Linux**:
+  * Restricted `mailto:` launching strictly to `targetService == "mail"` (with `emailRecipients`/`cc`/`bcc`), while `systemSheet` text/URL shares fall back cleanly to the GTK clipboard or `unavailable`.
+  * Made `GtkAppChooserDialog` asynchronous with `GTK_IS_WINDOW` validation and `FlMethodCall` reference management, canonicalized paths in `FileManagerHandler`, added atomic counters to temp filenames, and eliminated `FlMethodChannel` reference cycles via weak pointers in plugin disposal.
+* **Web**:
+  * Fixed Blob download race condition by deferring `URL.revokeObjectURL` instead of revoking synchronously after `anchor.click()`.
+  * Fixed `mailto:` encoding to use `Uri.encodeComponent` (`%20` instead of `+`) with `cc`/`bcc` and aggregated `params.resolvedItems`.
+* **Example**: Refactored the example app with `xue_hua_adaptive_sliding_layout`, `xue_hua_file_operations`, and `signal_wire`, plus updated widget tests.
+
 ## 1.0.7
 
 * iOS: expand smoke/UI integration_test coverage and flutter drive; verified on ios17/18/26/27.
