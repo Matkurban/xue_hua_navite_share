@@ -1,3 +1,11 @@
+## 1.1.1
+
+* **Android**:
+  * Removed undeclared implicit `androidx.core.net.toUri` (`androidx.core:core-ktx`) dependency from `DirectIntentShareHandler` and `SharePayload`, switching to standard Android SDK `Uri.parse(...)` so standalone plugin compilation succeeds with zero AndroidX dependencies.
+  * Fixed potential `IllegalStateException: Reply already submitted` in `SystemSheetShareHandler` by clearing `pendingShareResult`, `chosenComponentName`, and `ChooserTargetReceiver` callback before returning an error when `startActivityForResult` throws.
+* **Linux**:
+  * Fixed `AppChooserHandler` to use `g_object_steal_data` for idempotent single-reply handling and connected the GTK `destroy` signal so closing the parent window while the chooser is open still completes the pending `FlMethodCall` with a `dismissed` result instead of hanging.
+
 ## 1.1.0
 
 * **Architecture**: Refactored all 5 native platform implementations (`android`, `ios`, `macos`, `windows`, `linux`) to follow strict one-type-per-file modular architecture with zero compiler warnings across all 6 platforms while keeping the public Dart API and `xue_hua_navite_share` MethodChannel protocol 100% backward compatible.

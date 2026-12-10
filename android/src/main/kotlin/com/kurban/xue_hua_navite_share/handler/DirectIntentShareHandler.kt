@@ -8,7 +8,6 @@ import android.net.Uri
 import com.kurban.xue_hua_navite_share.model.SharePayload
 import com.kurban.xue_hua_navite_share.model.ShareResultPayload
 import io.flutter.plugin.common.MethodChannel.Result
-import androidx.core.net.toUri
 
 /**
  * Handles direct targeted Android intents for `mail`, `messages`, and `fileExplorer`.
@@ -17,7 +16,7 @@ class DirectIntentShareHandler {
     fun handleMail(context: Context, payload: SharePayload, result: Result) {
         val recipients = payload.emailRecipients.joinToString(",")
         val intent = Intent(Intent.ACTION_SENDTO).apply {
-            data = "mailto:$recipients".toUri()
+            data = Uri.parse("mailto:$recipients")
             putExtra(Intent.EXTRA_SUBJECT, payload.subject ?: payload.title ?: "")
             putExtra(Intent.EXTRA_TEXT, payload.combinedText)
             if (payload.emailRecipients.isNotEmpty()) {
@@ -52,7 +51,7 @@ class DirectIntentShareHandler {
 
     fun handleMessages(context: Context, payload: SharePayload, result: Result) {
         val intent = Intent(Intent.ACTION_SENDTO).apply {
-            data = "smsto:".toUri()
+            data = Uri.parse("smsto:")
             putExtra("sms_body", payload.combinedText)
             if (context !is Activity) {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

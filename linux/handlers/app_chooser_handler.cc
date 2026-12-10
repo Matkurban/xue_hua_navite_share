@@ -36,7 +36,12 @@ void OnDialogResponse(GtkDialog* dialog,
                       gint response_id,
                       gpointer /*user_data*/) {
   auto* method_call = static_cast<FlMethodCall*>(
-      g_object_get_data(G_OBJECT(dialog), kMethodCallDataKey));
+      g_object_steal_data(G_OBJECT(dialog), kMethodCallDataKey));
+  if (method_call == nullptr) {
+    gtk_widget_destroy(GTK_WIDGET(dialog));
+    return;
+  }
+
   auto* file_paths = static_cast<std::vector<std::string>*>(
       g_object_get_data(G_OBJECT(dialog), kFilePathsDataKey));
 
@@ -71,10 +76,22 @@ void OnDialogResponse(GtkDialog* dialog,
         "User dismissed the Linux GTK application chooser dialog.");
   }
 
-  if (method_call != nullptr) {
-    fl_method_call_respond(method_call, response, nullptr);
-  }
+  fl_method_call_respond(method_call, response, nullptr);
+  g_object_unref(method_call);
   gtk_widget_destroy(GTK_WIDGET(dialog));
+}
+
+void OnDialogDestroy(GtkWidget* dialog, gpointer /*user_data*/) {
+  auto* method_call = static_cast<FlMethodCall*>(
+      g_object_steal_data(G_OBJECT(dialog), kMethodCallDataKey));
+  if (method_call == nullptr) {
+    return;
+  }
+  g_autoptr(FlMethodResponse) response = MakeResponse(
+      "dismissed", "gtk.appChooser",
+      "Linux GTK application chooser dialog was destroyed before completion.");
+  fl_method_call_respond(method_call, response, nullptr);
+  g_object_unref(method_call);
 }
 
 }  // namespace
@@ -112,6 +129,7 @@ void AppChooserHandler::PresentAsync(FlPluginRegistrar* registrar,
                          DeleteFilePaths);
 
   g_signal_connect(dialog, "response", G_CALLBACK(OnDialogResponse), nullptr);
+  g_signal_connect(dialog, "destroy", G_CALLBACK(OnDialogDestroy), nullptr);
   gtk_widget_show(dialog);
 }
 

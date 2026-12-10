@@ -96,6 +96,10 @@ class SystemSheetShareHandler {
                 )
             }
         } catch (e: Exception) {
+            if (pendingShareResult === result) {
+                pendingShareResult = null
+            }
+            chosenComponentName = null
             ChooserTargetReceiver.clearCallback()
             result.success(
                 ShareResultPayload.error(

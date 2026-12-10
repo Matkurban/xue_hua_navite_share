@@ -6,7 +6,6 @@ import com.kurban.xue_hua_navite_share.XueHuaShareFileProvider
 import com.kurban.xue_hua_navite_share.util.ShareTempFileStore
 import java.io.File
 import java.util.UUID
-import androidx.core.net.toUri
 
 /**
  * Parsed cross-platform share request payload for Android handlers.
@@ -67,7 +66,7 @@ data class SharePayload(
                             if (!textParts.contains(uriStr)) {
                                 textParts.add(uriStr)
                             }
-                            urlUris.add(uriStr.toUri())
+                            urlUris.add(Uri.parse(uriStr))
                         }
                     }
 
@@ -123,7 +122,7 @@ data class SharePayload(
                 if (!textParts.contains(topUri)) {
                     textParts.add(topUri)
                 }
-                val parsed = topUri.toUri()
+                val parsed = Uri.parse(topUri)
                 if (!urlUris.contains(parsed)) {
                     urlUris.add(parsed)
                 }
