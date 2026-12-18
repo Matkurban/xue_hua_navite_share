@@ -1,3 +1,8 @@
+## 1.1.2
+
+* **Windows & Linux**:
+  * Fixed CMake build failure (`C1083` / missing headers when compiling subdirectory sources) by adding `PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}"` to `target_include_directories(${PLUGIN_NAME} ...)` in both `windows/CMakeLists.txt` and `linux/CMakeLists.txt`.
+
 ## 1.1.1
 
 * **Android**:
